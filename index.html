@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JioBharatIQ — Agentic Payment Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blue:      #003087;
+      --blue-dark: #001f5c;
+      --blue-lt:   #0047cc;
+      --orange:    #ff6600;
+      --orange-lt: #fff3e6;
+      --green:     #00a651;
+      --green-lt:  #e8f5e9;
+      --bg:        #eceef2;
+      --white:     #ffffff;
+      --t1:        #111827;
+      --t2:        #4b5563;
+      --t3:        #9ca3af;
+      --border:    #e5e7eb;
+      --sh-sm: 0 2px 8px rgba(0,0,0,.08);
+      --sh-md: 0 4px 16px rgba(0,0,0,.12);
+      --sh-lg: 0 12px 40px rgba(0,0,0,.18);
+      --r: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: radial-gradient(ellipse 80% 80% at 30% 20%, #0a1f50 0%, #001040 60%, #000d2e 100%);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+    }
+
+    /* ── Phone ─────────────────────────────── */
+    .phone {
+      width: 393px; height: 852px;
+      background: var(--bg);
+      border-radius: 52px; overflow: hidden;
+      position: relative;
+      display: flex; flex-direction: column;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.12),
+        0 0 0 8px rgba(255,255,255,.04),
+        0 50px 100px -20px rgba(0,0,0,.8),
+        0 30px 60px -10px rgba(0,20,80,.6);
+      flex-shrink: 0;
+    }
+    .island {
+      position: absolute; top: 12px; left: 50%;
+      transform: translateX(-50%);
+      width: 120px; height: 35px;
+      background: #000; border-radius: 20px; z-index: 100;
+    }
+
+    /* ── Status Bar ────────────────────────── */
+    .sbar {
+      height: 54px; background: var(--blue);
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 0 28px 10px;
+      color: #fff; font-family: 'Poppins', sans-serif;
+      font-size: 12px; font-weight: 600;
+      flex-shrink: 0; z-index: 10;
+    }
+    .sbar-icons { display: flex; align-items: center; gap: 5px; }
+
+    /* ── Header ────────────────────────────── */
+    .hdr {
+      background: var(--blue);
+      padding: 10px 20px 14px;
+      display: flex; align-items: center; gap: 12px;
+      color: #fff; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .hdr-back {
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .hdr-av {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange) 0%, #ff9933 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 17px; color: #fff;
+      position: relative; box-shadow: 0 0 0 2px rgba(255,255,255,.25);
+    }
+    .hdr-av .dot {
+      width: 11px; height: 11px; background: #22c55e;
+      border: 2px solid var(--blue); border-radius: 50%;
+      position: absolute; bottom: 0; right: 0;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .5; transform: scale(1.3); }
+    }
+    .hdr-info { flex: 1; }
+    .hdr-name { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; }
+    .hdr-sub  { font-size: 11.5px; color: rgba(255,255,255,.65); display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+    .hdr-sub-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+    .hdr-more { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 34px; height: 34px; cursor: pointer; }
+    .hdr-more span { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.7); }
+
+    /* ── Messages ──────────────────────────── */
+    .msgs { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 6px; scroll-behavior: smooth; }
+    .msgs::-webkit-scrollbar { display: none; }
+    .date-chip { align-self: center; font-size: 11px; color: var(--t3); background: rgba(0,0,0,.06); padding: 3px 12px; border-radius: 20px; margin: 4px 0 8px; }
+
+    /* ── Row ───────────────────────────────── */
+    .row { display: flex; align-items: flex-end; gap: 8px; opacity: 0; transform: translateY(16px); transition: opacity .35s ease, transform .35s ease; }
+    .row.in { opacity: 1; transform: translateY(0); }
+    .row.ur { flex-direction: row-reverse; }
+    .av {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange), #ff9933);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 10px; color: #fff;
+      flex-shrink: 0; align-self: flex-end;
+    }
+    .av.u { background: linear-gradient(135deg, var(--blue), var(--blue-lt)); }
+    .rbody { display: flex; flex-direction: column; max-width: 80%; }
+    .ur .rbody { align-items: flex-end; }
+    .msg-time { font-size: 10px; color: var(--t3); margin-top: 3px; padding: 0 4px; }
+
+    /* ── Bubbles ───────────────────────────── */
+    .bub { padding: 10px 14px; font-size: 13.5px; line-height: 1.55; max-width: 100%; }
+    .ab { background: var(--white); color: var(--t1); border-radius: 4px 18px 18px 18px; box-shadow: var(--sh-sm); }
+    .ub { background: var(--blue); color: #fff; border-radius: 18px 4px 18px 18px; }
+    .bub strong { font-weight: 600; }
+
+    /* ── Typing ────────────────────────────── */
+    .typ-bub { background: var(--white); border-radius: 4px 18px 18px 18px; padding: 13px 16px; display: inline-flex; align-items: center; gap: 5px; box-shadow: var(--sh-sm); }
+    .td { width: 7px; height: 7px; border-radius: 50%; background: var(--t3); animation: tdot 1.3s ease-in-out infinite; }
+    .td:nth-child(2) { animation-delay: .18s; }
+    .td:nth-child(3) { animation-delay: .36s; }
+    @keyframes tdot {
+      0%,80%,100% { transform: translateY(0); background: var(--t3); }
+      40%          { transform: translateY(-7px); background: var(--orange); }
+    }
+
+    /* ── Card base ─────────────────────────── */
+    .card { background: var(--white); border-radius: var(--r); overflow: hidden; box-shadow: var(--sh-md); width: 270px; }
+    .clabel { font-size: 10.5px; font-weight: 600; color: var(--t3); letter-spacing: .6px; text-transform: uppercase; margin-bottom: 7px; }
+
+    /* ── Location Card ─────────────────────── */
+    .map-thumb { height: 108px; background: #dce8f8; position: relative; overflow: hidden; }
+    .map-road-h { position: absolute; left: 0; right: 0; top: 54px; height: 10px; background: rgba(255,255,255,.65); }
+    .map-road-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; background: rgba(255,255,255,.5); transform: translateX(-50%); }
+    .map-blk { position: absolute; background: #b0c4e0; border-radius: 3px; }
+    .map-pulse { position: absolute; top: 50%; left: 55%; width: 60px; height: 60px; border-radius: 50%; background: rgba(255,102,0,.15); transform: translate(-50%,-50%); animation: mpulse 2.2s ease-out infinite; }
+    @keyframes mpulse { 0% { transform: translate(-50%,-50%) scale(.4); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(2.2); opacity: 0; } }
+    .map-pin { position: absolute; top: 50%; left: 55%; transform: translate(-50%,-100%); display: flex; flex-direction: column; align-items: center; }
+    .map-pin-head {
+      width: 30px; height: 30px;
+      border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+      background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(255,102,0,.45);
+    }
+    .map-pin-head svg { transform: rotate(45deg); }
+    .map-pin-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,102,0,.3); }
+    .loc-body { padding: 12px 14px 14px; }
+    .loc-name { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; color: var(--t1); }
+    .loc-sub  { font-size: 12px; color: var(--t2); margin-top: 2px; }
+    .loc-pills { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+    .pg { background: var(--green-lt); color: var(--green); }
+    .po { background: var(--orange-lt); color: var(--orange); }
+    .pq { background: #f3f4f6; color: var(--t2); }
+    .stars { font-size: 11px; color: #f59e0b; margin-top: 5px; }
+    .stars span { color: var(--t3); }
+
+    /* ── Menu Carousel ─────────────────────── */
+    .carousel-wrap { width: 270px; }
+    .carousel-vp { overflow: hidden; border-radius: var(--r); }
+    .carousel-track { display: flex; transition: transform .45s cubic-bezier(.4,0,.2,1); }
+    .menu-card {
+      min-width: 270px;
+      background: var(--white);
+      border-radius: var(--r); overflow: hidden;
+      box-shadow: var(--sh-md);
+      border: 2.5px solid transparent;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .menu-card.selected {
+      border-color: var(--orange);
+      animation: card-select 1.5s ease-out forwards;
+    }
+    @keyframes card-select {
+      0%   { box-shadow: var(--sh-md); }
+      25%  { box-shadow: 0 0 28px 8px rgba(255,102,0,.5); }
+      65%  { box-shadow: 0 0 14px 4px rgba(255,102,0,.25); }
+      100% { box-shadow: 0 0 10px 2px rgba(255,102,0,.15); }
+    }
+    .menu-img { height: 148px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .menu-img.c1 { background: linear-gradient(145deg, #b07040 0%, #7b3f12 60%, #5c2d0a 100%); }
+    .menu-img.c2 { background: linear-gradient(145deg, #c89050 0%, #8b5e30 60%, #5e3818 100%); }
+    .menu-img.c3 { background: linear-gradient(145deg, #0d1a24 0%, #1a2e3c 50%, #0a1520 100%); }
+    .menu-img-tag {
+      position: absolute; top: 10px; left: 10px;
+      font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+      background: var(--orange); color: #fff; z-index: 2;
+    }
+    .menu-img-tag.cold { background: #1e4060; }
+    .menu-body { padding: 13px 14px 14px; }
+    .menu-name { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; color: var(--t1); }
+    .menu-desc { font-size: 12px; color: var(--t2); margin-top: 2px; line-height: 1.45; }
+    .menu-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .menu-price { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 20px; color: var(--blue); }
+    .menu-size  { font-size: 11px; color: var(--t3); }
+    .dots { display: flex; justify-content: center; gap: 5px; margin-top: 9px; }
+    .dot { height: 6px; border-radius: 3px; background: rgba(0,0,0,.18); transition: all .35s ease; width: 6px; }
+    .dot.on { width: 20px; background: var(--orange); }
+
+    /* ── Address Card ──────────────────────── */
+    .addr-top { padding: 13px 14px 11px; border-bottom: 1px solid var(--border); }
+    .addr-line1 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px; color: var(--t1); }
+    .addr-line2 { font-size: 12px; color: var(--t2); margin-top: 2px; }
+    .addr-bottom { padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .addr-type { display: flex; align-items: center; gap: 9px; }
+    .addr-icon { width: 32px; height: 32px; background: var(--orange-lt); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .addr-tag { font-size: 12px; font-weight: 600; color: var(--t1); }
+    .addr-pri { font-size: 11px; color: var(--t3); margin-top: 1px; }
+    .cfm-btn {
+      background: var(--blue); color: #fff;
+      font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 12px;
+      padding: 7px 15px; border-radius: 20px; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .cfm-btn.pulsing { animation: btn-pulse .65s ease-in-out 3; }
+    @keyframes btn-pulse {
+      0%,100% { transform: scale(1); box-shadow: none; }
+      50%      { transform: scale(1.12); box-shadow: 0 0 16px 4px rgba(0,48,135,.4); }
+    }
+
+    /* ── UPI Card ──────────────────────────── */
+    .pay-hdr { padding: 13px 16px 11px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .upi-logo { display: flex; align-items: center; gap: 8px; }
+    .upi-badge { background: linear-gradient(135deg,#228B22,#006400); color: #fff; font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 4px; letter-spacing: .5px; }
+    .upi-brand { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 13px; color: var(--t1); }
+    .pay-sec { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--green); font-weight: 600; }
+    .pay-amt-block { padding: 18px 16px 14px; text-align: center; background: linear-gradient(180deg,#f7f8ff 0%,#fff 100%); }
+    .pay-lbl { font-size: 10.5px; color: var(--t3); letter-spacing: .5px; text-transform: uppercase; }
+    .pay-amt { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 34px; color: var(--t1); margin-top: 3px; letter-spacing: -1px; }
+    .pay-to { font-size: 12.5px; color: var(--t2); margin-top: 4px; }
+    .pay-to b { color: var(--t1); font-weight: 600; }
+    .pay-rows { padding: 11px 16px; display: flex; flex-direction: column; gap: 9px; }
+    .pay-row { display: flex; justify-content: space-between; font-size: 12.5px; }
+    .pr-lbl { color: var(--t2); }
+    .pr-val { font-weight: 600; color: var(--t1); display: flex; align-items: center; gap: 6px; }
+    .bank-chip { width: 22px; height: 22px; border-radius: 5px; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800; color: #fff; }
+    .upi-id-tag { font-family: 'Courier New', monospace; background: #f3f4f6; padding: 2px 7px; border-radius: 4px; font-size: 11.5px; }
+    .pay-btn {
+      margin: 10px 14px 14px; width: calc(100% - 28px);
+      background: linear-gradient(135deg, var(--blue) 0%, #0052cc 100%);
+      color: #fff; border: none; border-radius: 12px; padding: 13px;
+      font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(0,48,135,.35);
+      animation: pay-pulse 2s ease-in-out infinite;
+    }
+    @keyframes pay-pulse {
+      0%,100% { box-shadow: 0 4px 14px rgba(0,48,135,.35); }
+      50%      { box-shadow: 0 6px 22px rgba(0,48,135,.55); }
+    }
+
+    /* ── Auth Card ─────────────────────────── */
+    .auth-card {
+      width: 270px;
+      background: linear-gradient(155deg, #0a1628 0%, #001a50 50%, #003087 100%);
+      border-radius: var(--r); padding: 22px 20px 20px;
+      text-align: center; box-shadow: var(--sh-lg);
+    }
+    .auth-title { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 20px; }
+    .face-wrap { width: 110px; height: 110px; position: relative; margin: 0 auto 18px; }
+    .fring {
+      position: absolute; top: 50%; left: 50%;
+      border-radius: 50%; border: 2px solid;
+      animation: fspin 3s linear infinite;
+    }
+    .fring:nth-child(1) { width: 110px; height: 110px; margin: -55px 0 0 -55px; border-color: rgba(255,102,0,.7); animation-duration: 2.5s; }
+    .fring:nth-child(2) { width: 86px;  height: 86px;  margin: -43px 0 0 -43px; border-color: rgba(255,255,255,.25); animation-direction: reverse; animation-duration: 2s; }
+    .fring:nth-child(3) { width: 64px;  height: 64px;  margin: -32px 0 0 -32px; border-color: rgba(255,153,51,.4); animation-duration: 4s; }
+    @keyframes fspin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+    .fcenter { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 48px; height: 48px; background: rgba(255,255,255,.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; backdrop-filter: blur(4px); }
+    .scan-line { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--orange), transparent); border-radius: 2px; animation: scan 1.6s ease-in-out infinite; top: 0; }
+    @keyframes scan { 0% { top: 0; opacity: 1; } 100% { top: 110px; opacity: 0; } }
+    .auth-status { font-size: 12.5px; color: rgba(255,255,255,.6); margin-bottom: 14px; }
+    .auth-bar { height: 3px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
+    .auth-fill { height: 100%; background: linear-gradient(90deg, var(--orange), #ff9933); border-radius: 2px; width: 0%; transition: width 2.8s ease-in-out; }
+
+    /* ── Success Card ──────────────────────── */
+    .suc-card { width: 270px; background: var(--white); border-radius: var(--r); padding: 22px 18px 18px; text-align: center; box-shadow: var(--sh-md); position: relative; overflow: hidden; }
+    .suc-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--green), #38d374); }
+    .suc-check { width: 68px; height: 68px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; animation: check-pop .5s cubic-bezier(.68,-.55,.265,1.55) both; box-shadow: 0 8px 24px rgba(0,166,81,.35); }
+    @keyframes check-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .suc-title  { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 18px; color: var(--t1); }
+    .suc-amount { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 14px; color: var(--green); margin-top: 3px; }
+    .suc-ref    { font-size: 10.5px; color: var(--t3); margin-top: 6px; font-family: monospace; }
+    .suc-div    { border: none; border-top: 1px dashed var(--border); margin: 14px 0; }
+    .suc-row    { display: flex; justify-content: space-between; font-size: 12.5px; padding: 4px 0; text-align: left; }
+    .sl { color: var(--t2); }
+    .sv { font-weight: 600; color: var(--t1); }
+    .sv.eta { color: var(--green); }
+
+    /* ── Input Bar ─────────────────────────── */
+    .ibar { background: var(--white); border-top: 1px solid var(--border); padding: 10px 14px 14px; display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .ipill { flex: 1; background: var(--bg); border: none; border-radius: 24px; padding: 10px 16px; font-family: 'DM Sans', sans-serif; font-size: 13.5px; color: var(--t1); outline: none; }
+    .ipill::placeholder { color: var(--t3); }
+    .mic-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--bg); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .snd-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--blue); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0,48,135,.35); flex-shrink: 0; }
+
+    /* ── Confetti ──────────────────────────── */
+    .cnf { position: fixed; pointer-events: none; border-radius: 3px; z-index: 9999; }
+
+    /* ── Replay ────────────────────────────── */
+    .replay-btn {
+      position: absolute; bottom: 28px; right: -116px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3);
+      color: rgba(255,255,255,.85); padding: 9px 20px; border-radius: 24px;
+      cursor: pointer; font-size: 12.5px; font-family: 'DM Sans', sans-serif; font-weight: 500;
+      backdrop-filter: blur(12px); transition: background .2s, transform .2s; letter-spacing: .3px;
+    }
+    .replay-btn:hover { background: rgba(255,255,255,.2); transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+<div style="position:relative">
+  <div class="phone" id="phone">
+    <div class="island"></div>
+
+    <!-- Status Bar -->
+    <div class="sbar">
+      <span style="font-size:14px;font-weight:700">9:41</span>
+      <div class="sbar-icons">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="white">
+          <rect x="0"    y="8" width="3" height="4" rx="1"/>
+          <rect x="4.5"  y="5" width="3" height="7" rx="1"/>
+          <rect x="9"    y="2.5" width="3" height="9.5" rx="1"/>
+          <rect x="13.5" y="0" width="3" height="12" rx="1" opacity=".35"/>
+        </svg>
+        <svg width="16" height="12" viewBox="0 0 20 14" fill="none">
+          <path d="M10 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" fill="white"/>
+          <path d="M5.5 7.5C7 6 8.4 5.3 10 5.3s3 .7 4.5 2.2" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M2 4.5C4.5 2 7 .8 10 .8s5.5 1.2 8 3.7" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="none">
+          <rect x=".5" y=".5" width="21" height="11" rx="2.5" stroke="white" stroke-opacity=".4"/>
+          <rect x="1.5" y="1.5" width="17" height="9" rx="2" fill="white"/>
+          <path d="M23 4v4a2 2 0 0 0 0-4z" fill="white" fill-opacity=".5"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="hdr">
+      <div class="hdr-back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M19 12H5M12 19l-7-7 7-7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hdr-av">J<div class="dot"></div></div>
+      <div class="hdr-info">
+        <div class="hdr-name">JioBharatIQ</div>
+        <div class="hdr-sub"><div class="hdr-sub-dot"></div>AI Agent · Always on</div>
+      </div>
+      <div class="hdr-more"><span></span><span></span><span></span></div>
+    </div>
+
+    <!-- Messages -->
+    <div class="msgs" id="msgs">
+      <div class="date-chip">Today</div>
+    </div>
+
+    <!-- Input -->
+    <div class="ibar">
+      <button class="mic-btn">
+        <svg width="15" height="16" viewBox="0 0 24 24" fill="none">
+          <rect x="9" y="1" width="6" height="12" rx="3" fill="#9ca3af"/>
+          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4M8 23h8" stroke="#9ca3af" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <input class="ipill" id="inp" placeholder="Message JioBharatIQ…" readonly />
+      <button class="snd-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <button class="replay-btn" onclick="restart()">↺ Replay</button>
+</div>
+
+<script>
+/* ─── State ──────────────────── */
+const msgs  = document.getElementById('msgs');
+const inp   = document.getElementById('inp');
+const phone = document.getElementById('phone');
+let timers  = [];
+
+function q(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); }
+function scroll()  { setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 30); }
+function ts()      { return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }); }
+
+/* ─── Row ────────────────────── */
+function showRow(html, who = 'agent') {
+  const row = document.createElement('div');
+  row.className = 'row' + (who === 'user' ? ' ur' : '');
+  const av = who === 'agent' ? '<div class="av">J</div>' : '<div class="av u">S</div>';
+  row.innerHTML = `
+    ${who === 'agent' ? av : ''}
+    <div class="rbody">${html}<span class="msg-time">${ts()}</span></div>
+    ${who === 'user' ? av : ''}
+  `;
+  msgs.appendChild(row);
+  scroll();
+  setTimeout(() => row.classList.add('in'), 30);
+  return row;
+}
+
+/* ─── Typing ─────────────────── */
+function showTyping() {
+  const row = document.createElement('div');
+  row.id = 'typ'; row.className = 'row';
+  row.innerHTML = `<div class="av">J</div><div class="typ-bub"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+  msgs.appendChild(row); scroll();
+  setTimeout(() => row.classList.add('in'), 30);
+}
+function hideTyping() { const e = document.getElementById('typ'); if(e) e.remove(); }
+
+/* ─── Type in input ──────────── */
+function typeInput(text) {
+  let i = 0; inp.value = '';
+  const iv = setInterval(() => {
+    if (i < text.length) inp.value += text[i++];
+    else clearInterval(iv);
+  }, 55);
+  timers.push(iv);
+}
+
+/* ─── SVG Illustrations ──────── */
+const cappuccinoSVG = `
+<svg viewBox="0 0 270 148" xmlns="http://www.w3.org/2000/svg" width="270" height="148">
+  <defs>
+    <radialGradient id="foamG" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#fdf4ec"/>
+      <stop offset="70%" stop-color="#f0dfc7"/>
+      <stop offset="100%" stop-color="#d4b090"/>
+    </radialGradient>
+    <radialGradient id="coffeeG" cx="45%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#7a4520"/>
+      <stop offset="100%" stop-color="#3c1a08"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Saucer shadow -->
+  <ellipse cx="135" cy="138" rx="70" ry="10" fill="rgba(0,0,0,0.35)"/>
+  <!-- Saucer -->
+  <ellipse cx="135" cy="132" rx="76" ry="16" fill="#e0ccb0"/>
+  <ellipse cx="135" cy="130" rx="70" ry="13" fill="#d4bc98"/>
+  <ellipse cx="135" cy="128" rx="64" ry="10" fill="#c8b088"/>
+  <!-- Cup body -->
+  <path d="M75,70 Q72,125 100,128 L170,128 Q198,125 195,70 Z" fill="#f8f0e8"/>
+  <path d="M78,70 Q75,122 103,125 L167,125 Q191,122 192,70 Z" fill="#efe5d5"/>
+  <!-- Cup inner shadow -->
+  <path d="M85,72 Q82,118 107,122 L163,122 Q184,118 185,72 Z" fill="rgba(0,0,0,0.04)"/>
+  <!-- Coffee top -->
+  <ellipse cx="135" cy="72" rx="58" ry="20" fill="url(#coffeeG)"/>
+  <!-- Foam disc -->
+  <ellipse cx="135" cy="70" rx="52" ry="17" fill="url(#foamG)"/>
+  <!-- Latte art - rosetta -->
+  <path d="M135,60 C130,64 122,68 126,76 C130,83 135,80 135,80 C135,80 140,83 144,76 C148,68 140,64 135,60Z" fill="#a07050" opacity="0.72"/>
+  <path d="M135,60 L135,80" stroke="#a07050" stroke-width="1.5" opacity="0.55"/>
+  <path d="M125,65 C129,67 141,67 145,65" stroke="#c0906a" stroke-width="1" fill="none" opacity="0.45"/>
+  <path d="M121,69 C126,72 144,72 149,69" stroke="#c0906a" stroke-width="1" fill="none" opacity="0.4"/>
+  <path d="M123,73 C128,76 142,76 147,73" stroke="#c0906a" stroke-width="1" fill="none" opacity="0.35"/>
+  <!-- Cup handle -->
+  <path d="M193,82 Q218,88 215,104 Q212,120 193,118" stroke="#efe5d5" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M193,82 Q216,88 213,104 Q210,120 193,118" stroke="#f8f0e8" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- Cup rim highlight -->
+  <path d="M78,70 Q135,55 192,70" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+  <!-- Steam wisps -->
+  <path d="M105,54 Q101,40 105,26" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M135,48 Q131,34 135,20" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M165,54 Q161,40 165,26" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+const latteSVG = `
+<svg viewBox="0 0 270 148" xmlns="http://www.w3.org/2000/svg" width="270" height="148">
+  <defs>
+    <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.12)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.04)"/>
+    </linearGradient>
+    <linearGradient id="coffeeL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c3010"/>
+      <stop offset="100%" stop-color="#2e1506"/>
+    </linearGradient>
+    <linearGradient id="milkL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d4a060"/>
+      <stop offset="100%" stop-color="#a07030"/>
+    </linearGradient>
+  </defs>
+  <!-- Glass shadow -->
+  <ellipse cx="135" cy="142" rx="46" ry="7" fill="rgba(0,0,0,0.3)"/>
+  <!-- Glass body -->
+  <path d="M90,18 L78,138 L192,138 L180,18 Z" fill="url(#glassG)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+  <!-- Coffee base layer -->
+  <path d="M80,100 L78,138 L192,138 L190,100 Z" fill="url(#coffeeL)" opacity="0.92"/>
+  <!-- Milk layer -->
+  <path d="M83,55 L80,100 L190,100 L187,55 Z" fill="url(#milkL)" opacity="0.88"/>
+  <!-- Milk-coffee gradient blend -->
+  <path d="M82,90 L80,100 L190,100 L188,90 Z" fill="rgba(50,22,8,0.5)"/>
+  <!-- Foam top -->
+  <ellipse cx="135" cy="57" rx="50" ry="16" fill="#f0e0cc"/>
+  <ellipse cx="135" cy="55" rx="44" ry="13" fill="#faf0e8"/>
+  <ellipse cx="135" cy="53" rx="36" ry="10" fill="#fff8f2"/>
+  <!-- Milk swirl art -->
+  <path d="M115,52 C124,48 146,48 155,52" stroke="#d4b090" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M120,55 C128,52 142,52 150,55" stroke="#c8a070" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- Cinnamon dust -->
+  <circle cx="126" cy="50" r="3" fill="#b07040" opacity="0.4"/>
+  <circle cx="140" cy="48" r="2.5" fill="#b07040" opacity="0.35"/>
+  <circle cx="150" cy="51" r="2" fill="#b07040" opacity="0.3"/>
+  <!-- Glass glare left -->
+  <path d="M90,30 L84,110" stroke="rgba(255,255,255,0.18)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M96,24 L90,60" stroke="rgba(255,255,255,0.1)" stroke-width="3" stroke-linecap="round"/>
+  <!-- Glass rim -->
+  <path d="M90,18 L180,18" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Glass base -->
+  <path d="M78,138 L192,138" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>
+  <!-- Bubble effect -->
+  <circle cx="100" cy="115" r="2"   fill="rgba(200,160,80,0.35)"/>
+  <circle cx="115" cy="122" r="1.5" fill="rgba(200,160,80,0.3)"/>
+  <circle cx="168" cy="118" r="2"   fill="rgba(200,160,80,0.3)"/>
+  <!-- Steam -->
+  <path d="M116,40 Q113,28 116,16" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M154,38 Q151,26 154,14" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+const coldbrewSVG = `
+<svg viewBox="0 0 270 148" xmlns="http://www.w3.org/2000/svg" width="270" height="148">
+  <defs>
+    <linearGradient id="cbG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f1e28"/>
+      <stop offset="100%" stop-color="#060e14"/>
+    </linearGradient>
+    <linearGradient id="iceG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="rgba(180,225,255,0.45)"/>
+      <stop offset="100%" stop-color="rgba(140,200,255,0.2)"/>
+    </linearGradient>
+  </defs>
+  <!-- Glass shadow -->
+  <ellipse cx="128" cy="142" rx="50" ry="7" fill="rgba(0,0,0,0.45)"/>
+  <!-- Glass body -->
+  <path d="M82,16 L70,140 L186,140 L174,16 Z" fill="url(#cbG)" stroke="rgba(100,180,255,0.2)" stroke-width="1.5"/>
+  <!-- Coffee fill -->
+  <path d="M83,20 L71,138 L185,138 L173,20 Z" fill="#050d12" opacity="0.95"/>
+  <!-- Ice cube 1 -->
+  <rect x="85"  y="72" width="34" height="30" rx="5" fill="url(#iceG)" stroke="rgba(180,225,255,0.45)" stroke-width="1.2"/>
+  <line x1="88"  y1="76" x2="113" y2="79" stroke="rgba(220,240,255,0.5)" stroke-width="1"/>
+  <line x1="88"  y1="82" x2="96"  y2="83" stroke="rgba(220,240,255,0.3)" stroke-width="0.8"/>
+  <!-- Ice cube 2 -->
+  <rect x="124" y="66" width="36" height="32" rx="5" fill="url(#iceG)" stroke="rgba(180,225,255,0.4)" stroke-width="1.2"/>
+  <line x1="127" y1="70" x2="153" y2="73" stroke="rgba(220,240,255,0.45)" stroke-width="1"/>
+  <!-- Ice cube 3 -->
+  <rect x="88"  y="102" width="30" height="26" rx="5" fill="url(#iceG)" stroke="rgba(180,225,255,0.35)" stroke-width="1.2"/>
+  <!-- Ice cube 4 -->
+  <rect x="126" y="98" width="33" height="28" rx="5" fill="url(#iceG)" stroke="rgba(180,225,255,0.38)" stroke-width="1.2"/>
+  <line x1="129" y1="102" x2="152" y2="104" stroke="rgba(220,240,255,0.4)" stroke-width="0.8"/>
+  <!-- Ice cube 5 (partial bottom) -->
+  <rect x="96"  y="126" width="28" height="14" rx="4" fill="url(#iceG)" stroke="rgba(180,225,255,0.3)" stroke-width="1"/>
+  <rect x="130" y="124" width="30" height="16" rx="4" fill="url(#iceG)" stroke="rgba(180,225,255,0.3)" stroke-width="1"/>
+  <!-- Straw -->
+  <rect x="158" y="8"  width="10" height="132" rx="5" fill="#ff6600" opacity="0.88"/>
+  <rect x="159" y="8"  width="4"  height="132" rx="3" fill="rgba(255,255,255,0.22)"/>
+  <ellipse cx="163" cy="8" rx="5" ry="3" fill="#ff8833"/>
+  <!-- Bubbles rising -->
+  <circle cx="100" cy="60" r="2"   fill="rgba(100,180,255,0.3)"/>
+  <circle cx="118" cy="48" r="1.5" fill="rgba(100,180,255,0.25)"/>
+  <circle cx="148" cy="55" r="2"   fill="rgba(100,180,255,0.28)"/>
+  <circle cx="135" cy="42" r="1"   fill="rgba(100,180,255,0.2)"/>
+  <!-- Glass glare -->
+  <path d="M82,28 L76,108" stroke="rgba(100,180,255,0.12)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M86,20 L82,60"  stroke="rgba(100,180,255,0.08)" stroke-width="3" stroke-linecap="round"/>
+  <!-- Glass rim -->
+  <path d="M82,16 L174,16" stroke="rgba(100,180,255,0.35)" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`;
+
+/* ─── Card builders ──────────── */
+function locationCard() {
+  return `<div class="card">
+    <div class="map-thumb">
+      <div class="map-road-h"></div>
+      <div class="map-road-v"></div>
+      <div class="map-blk" style="left:18px;top:16px;width:72px;height:28px"></div>
+      <div class="map-blk" style="left:162px;top:16px;width:58px;height:28px"></div>
+      <div class="map-blk" style="left:162px;top:62px;width:66px;height:30px"></div>
+      <div class="map-blk" style="left:18px;top:66px;width:58px;height:26px"></div>
+      <div class="map-pulse"></div>
+      <div class="map-pin">
+        <div class="map-pin-head">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" fill="white"/>
+          </svg>
+        </div>
+        <div class="map-pin-dot"></div>
+      </div>
+    </div>
+    <div class="loc-body">
+      <div class="clabel">📍 Nearest match</div>
+      <div class="loc-name">Starbucks</div>
+      <div class="loc-sub">Sector 7 Market, Gurugram</div>
+      <div class="loc-pills">
+        <div class="pill pg">✓ Open</div>
+        <div class="pill po">0.3 km</div>
+        <div class="pill pq">~4 min</div>
+      </div>
+      <div class="stars">★★★★★ <span>4.8 (2.3k reviews)</span></div>
+    </div>
+  </div>`;
+}
+
+function menuCarousel() {
+  return `<div class="carousel-wrap">
+    <div class="clabel">☕ Choose your coffee</div>
+    <div class="carousel-vp">
+      <div class="carousel-track" id="track">
+        <div class="menu-card" id="mc0">
+          <div class="menu-img c1">
+            <div class="menu-img-tag">⭐ Popular</div>
+            ${cappuccinoSVG}
+          </div>
+          <div class="menu-body">
+            <div class="menu-name">Cappuccino</div>
+            <div class="menu-desc">Rich espresso with velvety steamed milk foam</div>
+            <div class="menu-footer">
+              <div class="menu-price">₹180</div>
+              <div class="menu-size">Medium · 250ml</div>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card" id="mc1">
+          <div class="menu-img c2">${latteSVG}</div>
+          <div class="menu-body">
+            <div class="menu-name">Caffe Latte</div>
+            <div class="menu-desc">Smooth espresso with silky steamed milk</div>
+            <div class="menu-footer">
+              <div class="menu-price">₹160</div>
+              <div class="menu-size">Medium · 300ml</div>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card" id="mc2">
+          <div class="menu-img c3">
+            <div class="menu-img-tag cold">🧊 Cold</div>
+            ${coldbrewSVG}
+          </div>
+          <div class="menu-body">
+            <div class="menu-name">Cold Brew</div>
+            <div class="menu-desc">Slow-steeped, bold &amp; smooth cold coffee</div>
+            <div class="menu-footer">
+              <div class="menu-price">₹200</div>
+              <div class="menu-size">Large · 350ml</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dots">
+      <div class="dot on" id="d0"></div>
+      <div class="dot" id="d1"></div>
+      <div class="dot" id="d2"></div>
+    </div>
+  </div>`;
+}
+
+function slide(idx) {
+  const t = document.getElementById('track');
+  if (!t) return;
+  t.style.transform = `translateX(-${idx * 270}px)`;
+  [0,1,2].forEach(i => {
+    const d = document.getElementById('d'+i);
+    if (d) d.className = 'dot' + (i===idx ? ' on' : '');
+  });
+}
+
+function addressCard() {
+  return `<div class="card" id="addrCard">
+    <div class="addr-top">
+      <div class="clabel">🏠 Delivering to</div>
+      <div class="addr-line1">42, Lotus Tower, Sector 7</div>
+      <div class="addr-line2">Gurugram, Haryana – 122001</div>
+    </div>
+    <div class="addr-bottom">
+      <div class="addr-type">
+        <div class="addr-icon">🏠</div>
+        <div>
+          <div class="addr-tag">Home</div>
+          <div class="addr-pri">Primary address</div>
+        </div>
+      </div>
+      <button class="cfm-btn" id="cfmBtn">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+          <path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Confirm
+      </button>
+    </div>
+  </div>`;
+}
+
+function upiCard() {
+  return `<div class="card">
+    <div class="pay-hdr">
+      <div class="upi-logo">
+        <div class="upi-badge">UPI</div>
+        <div class="upi-brand">Jio Pay</div>
+      </div>
+      <div class="pay-sec">
+        <svg width="10" height="12" viewBox="0 0 12 14" fill="#00a651">
+          <path d="M6 0L0 3v5c0 3.3 2.7 6.4 6 7 3.3-.6 6-3.7 6-7V3L6 0z"/>
+        </svg>
+        Secure
+      </div>
+    </div>
+    <div class="pay-amt-block">
+      <div class="pay-lbl">Total Amount</div>
+      <div class="pay-amt">₹180</div>
+      <div class="pay-to">Paying to <b>Starbucks, Sec 7</b></div>
+    </div>
+    <div class="pay-rows">
+      <div class="pay-row"><div class="pr-lbl">Order</div><div class="pr-val">Cappuccino × 1</div></div>
+      <div class="pay-row"><div class="pr-lbl">UPI ID</div><div class="pr-val"><span class="upi-id-tag">samyak@jiopay</span></div></div>
+      <div class="pay-row"><div class="pr-lbl">From</div><div class="pr-val"><div class="bank-chip">J</div>Jio Pay ···4521</div></div>
+    </div>
+    <button class="pay-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+        <path d="M12 1L3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4z" fill="rgba(255,255,255,.25)" stroke="white" stroke-width="1.5"/>
+        <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Pay ₹180 Securely
+    </button>
+  </div>`;
+}
+
+function authCard() {
+  return `<div class="auth-card" id="authCard">
+    <div class="auth-title">Authenticating with Face ID</div>
+    <div class="face-wrap">
+      <div class="fring"></div><div class="fring"></div><div class="fring"></div>
+      <div class="scan-line"></div>
+      <div class="fcenter">👤</div>
+    </div>
+    <div class="auth-status" id="authSt">Scanning face…</div>
+    <div class="auth-bar"><div class="auth-fill" id="authFill"></div></div>
+  </div>`;
+}
+
+function successCard() {
+  const ref = 'JIO' + Math.random().toString(36).substr(2,9).toUpperCase();
+  return `<div class="suc-card">
+    <div class="suc-check">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+        <path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="suc-title">Payment Successful!</div>
+    <div class="suc-amount">₹180 paid · Starbucks</div>
+    <div class="suc-ref">Txn ref: ${ref}</div>
+    <hr class="suc-div"/>
+    <div class="suc-row"><div class="sl">Order</div><div class="sv">Cappuccino</div></div>
+    <div class="suc-row"><div class="sl">Merchant</div><div class="sv">Starbucks, Sec 7</div></div>
+    <div class="suc-row"><div class="sl">Paid via</div><div class="sv">Jio Pay UPI</div></div>
+    <div class="suc-row"><div class="sl">ETA</div><div class="sv eta">4 minutes ☕</div></div>
+  </div>`;
+}
+
+/* ─── Confetti ────────────────── */
+function confetti() {
+  const colors = ['#ff6600','#003087','#00a651','#ffd700','#ff3366','#00bfff','#ff9933'];
+  const rect   = phone.getBoundingClientRect();
+  for (let i = 0; i < 72; i++) {
+    const el  = document.createElement('div');
+    const sz  = Math.random() * 9 + 4;
+    const col = colors[Math.floor(Math.random() * colors.length)];
+    const circ = Math.random() > .45;
+    el.className = 'cnf';
+    el.style.cssText = `
+      width:${sz}px; height:${circ ? sz : sz*.55}px;
+      background:${col}; border-radius:${circ ? '50%' : '2px'};
+      left:${rect.left + Math.random() * rect.width}px;
+      top:${rect.top + rect.height * .55}px;
+      transform:rotate(${Math.random()*360}deg);
+      transition:all ${1.4 + Math.random() * 1.2}s cubic-bezier(.25,.46,.45,.94);
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => {
+      el.style.top  = `${rect.top + Math.random() * rect.height * .7 - rect.height * .3}px`;
+      el.style.left = `${rect.left + (Math.random() - .1) * rect.width * 1.2}px`;
+      el.style.opacity = '0';
+      el.style.transform = `rotate(${Math.random()*720}deg) scale(.3)`;
+    }, 50);
+    setTimeout(() => el.remove(), 3500);
+  }
+}
+
+/* ─── Demo ───────────────────────────────────────────────────────────────
+   All times are absolute ms from demo start.
+   ─────────────────────────────────────────────────────────────────────── */
+function run() {
+  /* 0.8  – start typing user message */
+  q(() => typeInput('order a coffee for me'), 800);
+
+  /* 2.6  – user bubble */
+  q(() => { inp.value = ''; showRow('<div class="bub ub">order a coffee for me</div>', 'user'); }, 2600);
+
+  /* 3.3  – agent typing */
+  q(() => showTyping(), 3300);
+
+  /* 4.7  – agent greets */
+  q(() => { hideTyping(); showRow('<div class="bub ab">Sure! Let me find the best coffee nearby ☕</div>'); }, 4700);
+
+  /* 5.4  – typing */
+  q(() => showTyping(), 5400);
+
+  /* 6.9  – location card */
+  q(() => { hideTyping(); showRow(locationCard()); }, 6900);
+
+  /* 8.4  – typing */
+  q(() => showTyping(), 8400);
+
+  /* 9.7  – menu intro */
+  q(() => { hideTyping(); showRow('<div class="bub ab">Here\'s their menu — swipe to explore 👇</div>'); }, 9700);
+
+  /* 10.4 – menu carousel */
+  q(() => showRow(menuCarousel()), 10400);
+
+  /* 12.1 – swipe to latte */
+  q(() => slide(1), 12100);
+  /* 13.6 – swipe to cold brew */
+  q(() => slide(2), 13600);
+  /* 15.1 – swipe back to cappuccino */
+  q(() => slide(0), 15100);
+
+  /* 15.8 – glow/select the cappuccino card */
+  q(() => { const c = document.getElementById('mc0'); if(c) c.classList.add('selected'); }, 15800);
+
+  /* 16.8 – USER picks cappuccino */
+  q(() => showRow('<div class="bub ub">Cappuccino please! ☕</div>', 'user'), 16800);
+
+  /* 17.5 – typing */
+  q(() => showTyping(), 17500);
+
+  /* 18.6 – agent confirms selection */
+  q(() => { hideTyping(); showRow('<div class="bub ab">Perfect choice! <strong>Cappuccino ₹180</strong> — the crowd favourite ⭐</div>'); }, 18600);
+
+  /* 19.4 – typing */
+  q(() => showTyping(), 19400);
+
+  /* 20.4 – address text */
+  q(() => { hideTyping(); showRow('<div class="bub ab">Using your saved address:</div>'); }, 20400);
+
+  /* 21.1 – address card */
+  q(() => showRow(addressCard()), 21100);
+
+  /* 21.9 – confirm button pulses */
+  q(() => { const b = document.getElementById('cfmBtn'); if(b) b.classList.add('pulsing'); }, 21900);
+
+  /* 22.9 – USER confirms address */
+  q(() => showRow('<div class="bub ub">Yes, home address 👍</div>', 'user'), 22900);
+
+  /* 23.6 – typing */
+  q(() => showTyping(), 23600);
+
+  /* 24.6 – initiating payment */
+  q(() => { hideTyping(); showRow('<div class="bub ab">✅ Confirmed. Initiating payment via <strong>Jio Pay UPI</strong>…</div>'); }, 24600);
+
+  /* 25.4 – UPI card */
+  q(() => showRow(upiCard()), 25400);
+
+  /* 27.1 – typing */
+  q(() => showTyping(), 27100);
+
+  /* 28.0 – auth card */
+  q(() => { hideTyping(); showRow(authCard()); }, 28000);
+
+  /* 28.3 – start auth progress */
+  q(() => { const f = document.getElementById('authFill'); if(f) f.style.width = '100%'; }, 28300);
+
+  /* 30.7 – face recognised */
+  q(() => { const s = document.getElementById('authSt'); if(s) s.textContent = '✅ Face recognised!'; }, 30700);
+
+  /* 31.4 – success + confetti */
+  q(() => { showRow(successCard()); confetti(); }, 31400);
+
+  /* 33.0 – final message */
+  q(() => showRow('<div class="bub ab">🎉 Done! Your <strong>Cappuccino</strong> is being prepared at Starbucks. ETA <strong>4 mins</strong> — I\'ll notify you when it\'s ready! ☕</div>'), 33000);
+}
+
+function restart() {
+  timers.forEach(id => { clearTimeout(id); clearInterval(id); });
+  timers = [];
+  msgs.innerHTML = '<div class="date-chip">Today</div>';
+  inp.value = '';
+  document.querySelectorAll('.cnf').forEach(e => e.remove());
+  q(() => run(), 400);
+}
+
+q(() => run(), 600);
+</script>
+</body>
+</html>
